@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "Aiyori — Legendas com IA para qualquer vídeo",
+    "description": "Extension name"
+  },
+  "extDesc": {
+    "message": "Traduz legendas de filmes, séries, YouTube e cursos em 10 idiomas, com IA grátis, modo offline e Modo Estudante.",
+    "description": "Extension description"
+  }
+}

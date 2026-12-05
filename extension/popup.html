@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Aiyori</title>
+  <!-- crítico: dimensões e fundo ANTES de qualquer script ou folha externa — o Chromium/Brave mede o popup
+       no primeiro layout; sem isto ele pinta uma caixa minúscula (~24×24) até o CSS/JS terminarem -->
+  <style>
+    html, body { width:390px; min-height:520px; margin:0; background:#0E1116; }
+    html[data-theme=nord], html[data-theme=nord] body { background:#2E3440; }
+    html.full, html.full body { width:auto; }
+    body { height:580px; background:var(--bg-base, #0E1116); } /* tamanho estável já no 1º layout (scroll fica no <main>) */
+    html.full body { height:100vh; }
+  </style>
+  <!-- único script síncrono: só aplica data-theme a partir do cache (localStorage) antes do 1º quadro -->
+  <script src="theme_boot.js"></script>
+  <link rel="stylesheet" href="theme.css">
+  <style>
+    body { margin:0; width:390px; height:580px; display:flex; flex-direction:column; font-size:13px; line-height:1.45; }
+    html.full body { width:auto; max-width:520px; height:100vh; margin:0 auto; }
+    .eye { flex:0 0 40px !important; padding:6px 0; }
+    header { flex:0 0 auto; padding:12px 14px 4px; display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+    header img { width:32px; height:32px; }
+    header h1 { font-size:17px; margin:0; line-height:1.15; }
+    .brand { display:flex; flex-direction:column; }
+    header .spacer { flex:1; }
+    .ver { color:var(--text-muted); font-size:10px; line-height:1.2; }
+    .theme-row { justify-content:space-between; margin-bottom:0; }
+    .row.theme-row label { flex:1 1 auto; }
+    .row.theme-row .segmented { flex:0 0 auto; }
+    .theme-row .segmented button { padding:3px 16px; font-size:12px; }
+    .support { min-height:30px; background:var(--bg-surface); border-color:var(--border-soft); color:var(--text-secondary); border-radius:var(--radius-pill); padding:4px 11px; font-size:12px; }
+    header .support { white-space:nowrap; padding:4px 9px; }
+    .support:hover { color:var(--text-primary); border-color:var(--accent); background:var(--accent-soft); }
+    .count-badge { display:inline-block; min-width:18px; padding:0 5px; margin-left:2px; border-radius:var(--radius-pill); background:var(--accent); color:var(--accent-on); font-size:11px; font-weight:700; text-align:center; }
+    .tabs { flex:0 0 auto; margin:8px 12px 2px; }
+    .tabs [role=tab] { min-height:30px; padding:5px 4px; font-size:12px; }
+    main { flex:1; overflow-y:auto; padding-bottom:6px; }
+    .foot-bar { flex:0 0 auto; text-align:center; border-top:1px solid var(--border-soft); }
+    .foot-bar button { min-height:24px; padding:2px 10px; border:0; background:transparent; color:var(--text-muted); font-size:11px; }
+    .foot-bar button:hover { background:transparent; color:var(--accent); text-decoration:underline; }
+    .about-name { display:flex; align-items:center; gap:10px; }
+    .platforms { padding:2px 16px 0; font-size:11px; color:var(--text-muted); }
+    section { margin:10px 12px; padding:14px 15px; background:var(--bg-surface); border:1px solid var(--border-soft); border-radius:var(--radius-card); box-shadow:var(--shadow-card); }
+    section.attention { border-color:var(--accent); background:linear-gradient(180deg, var(--accent-soft), transparent) var(--bg-surface); }
+    .row { display:flex; gap:8px; align-items:center; margin-bottom:9px; min-height:36px; }
+    .row label { flex:0 0 118px; color:var(--text-muted); }
+    .row > :not(label) { flex:1; min-width:0; }
+    .row:has(> input.switch) { justify-content:space-between; min-height:30px; }
+    .row:has(> input.switch) > label { flex:1 1 auto; }
+    .row > input.switch { flex:0 0 36px !important; }
+    .val { flex:0 0 58px !important; text-align:right; color:var(--text-muted); font-variant-numeric:tabular-nums; }
+    textarea { width:100%; height:64px; resize:vertical; }
+    button.primary { width:100%; min-height:40px; font-size:14px; }
+    button.ghost { background:transparent; color:var(--text-muted); font-size:12px; }
+    button.ghost:hover { background:var(--bg-elevated); color:var(--text-primary); }
+    button.link { width:100%; margin-top:8px; font-size:12px; background:transparent; border:0; color:var(--text-muted); text-decoration:underline; }
+    button.link:hover { background:transparent; color:var(--text-primary); }
+    .btns { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+    .btns button { flex:1; }
+    #status { color:var(--text-muted); white-space:pre-line; font-size:12px; margin-bottom:12px; }
+    .ok { color:var(--success); } .bad { color:var(--danger-text); }
+    .hint { font-size:11px; color:var(--text-muted); margin-top:6px; }
+    .keys { font-size:11px; color:var(--text-muted); margin-top:6px; line-height:1.9; }
+    .keys b { color:var(--text-secondary); background:var(--bg-base); border:1px solid var(--border-soft); border-radius:6px; padding:1px 5px; font-weight:600; }
+    .chips { display:flex; gap:8px; margin-bottom:9px; }
+    .chip { flex:1; display:flex; align-items:center; gap:9px; background:var(--bg-elevated); border:1px solid var(--border-subtle); border-radius:var(--radius-control); padding:6px 9px; cursor:pointer; min-width:0; }
+    .chip input[type=color] { width:28px; height:28px; min-height:0; padding:0; border:0; background:none; border-radius:8px; cursor:pointer; flex:0 0 28px; }
+    .chip input[type=color]::-webkit-color-swatch-wrapper { padding:0; }
+    .chip input[type=color]::-webkit-color-swatch { border:1px solid var(--text-muted); border-radius:8px; }
+    .chip .meta { display:flex; flex-direction:column; line-height:1.25; min-width:0; }
+    .chip .meta span { color:var(--text-secondary); font-size:11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .chip .meta code { color:var(--text-primary); font:12px ui-monospace, Consolas, monospace; }
+    /* prévia: fundo escuro que imita o vídeo, para julgar a legibilidade da legenda */
+    .preview { height:48px; border-radius:var(--radius-control); margin-bottom:12px; display:flex; align-items:center; justify-content:center; overflow:hidden; border:1px solid var(--border-soft);
+               background:repeating-linear-gradient(0deg,rgba(236,239,244,.05) 0 1px,transparent 1px 8px), linear-gradient(135deg,var(--bg-surface),var(--video-deep) 60%,var(--bg-elevated)); }
+    .preview span { padding:1px 8px; border-radius:4px; white-space:nowrap; line-height:1.3; }
+    .nudge { display:flex; gap:6px; margin:-2px 0 10px; }
+    .nudge button { flex:1; min-height:28px; padding:3px 6px; font-size:12px; border-radius:var(--radius-pill); }
+    .row label[for=ttsEngine] { flex-basis:92px; }  /* nome do motor Gemini cabe inteiro */
+    #ttsRate { flex:0 0 110px !important; margin-left:auto; border-radius:var(--radius-pill); }
+    .foot { display:flex; justify-content:flex-end; margin-top:4px; }
+    details.adv > summary { cursor:pointer; color:var(--text-muted); font-size:11px; text-transform:uppercase; letter-spacing:.09em; font-weight:600; border-radius:6px; }
+    details.adv[open] > summary { color:var(--text-primary); margin-bottom:12px; }
+    .obra-toggle { width:100%; text-align:left; margin:0 0 9px; }
+    .obra-box { background:var(--bg-base); border:1px solid var(--border-soft); border-radius:12px; padding:10px; margin-bottom:9px; }
+    section[hidden] { display:none !important; }
+    .obra-box[hidden], .obra-box [hidden] { display:none !important; }
+    button.obra-gen { background:var(--accent); border-color:var(--accent); color:var(--accent-on); font-weight:700; }
+    button.obra-gen:hover { background:var(--accent-hover); border-color:var(--accent-hover); }
+  </style>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="welcome-view" id="welcomeView" role="dialog" aria-modal="true" aria-labelledby="pwTitle">
+    <div class="pw-box">
+      <img class="pw-logo" src="icons/icon128.png" alt="" width="72" height="72">
+      <h2 id="pwTitle">Aiyori<small id="pwVer">v1.0.0</small></h2>
+      <p class="pw-hello" data-i18n="w_title"></p>
+      <p class="pw-msg" data-i18n="w_sub"></p>
+      <section class="pw-support" id="pwSupport" hidden>
+        <h3 data-i18n="support_title"></h3>
+        <div id="pwLinks"></div>
+      </section>
+      <div class="pw-bar" aria-hidden="true"><i id="pwProgress"></i></div>
+      <button type="button" id="pwStart" class="primary pw-start" data-i18n="pw_start">Começar</button>
+    </div>
+  </div>
+  <header>
+    <img src="icons/icon48.png" alt="Aiyori" width="32" height="32">
+    <div class="brand"><h1>Aiyori</h1><span class="ver" id="ver">v1.0.0</span></div>
+    <span class="spacer"></span>
+    <div class="segmented" id="themePill" role="group" data-i18n-aria="l_ui_theme" aria-label="Tema da interface">
+      <button type="button" data-theme-set="dark" aria-pressed="true">Dark</button><button type="button" data-theme-set="nord" aria-pressed="false">Nord</button>
+    </div>
+    <button id="btnCards" type="button" class="support">🗂️ <span data-i18n="fc_button">Cartões</span> <span id="cardsCount" class="count-badge" hidden></span></button>
+  </header>
+  <div class="tabs" role="tablist" id="tabs" data-i18n-aria="a11y_tabs" aria-label="Aiyori">
+    <button type="button" role="tab" id="tabbtn-player" aria-controls="tab-player" aria-selected="true" data-tab="player" data-i18n="tab_player">Player</button>
+    <button type="button" role="tab" id="tabbtn-glossary" aria-controls="tab-glossary" aria-selected="false" tabindex="-1" data-tab="glossary" data-i18n="tab_glossary">Glossário</button>
+    <button type="button" role="tab" id="tabbtn-look" aria-controls="tab-look" aria-selected="false" tabindex="-1" data-tab="look" data-i18n="tab_look">Aparência</button>
+    <button type="button" role="tab" id="tabbtn-ai" aria-controls="tab-ai" aria-selected="false" tabindex="-1" data-tab="ai" data-i18n="tab_ai">IA &amp; Config</button>
+  </div>
+  <main>
+  <div role="tabpanel" id="tab-player" aria-labelledby="tabbtn-player">
+    <section id="enableCard" class="attention" hidden>
+      <div id="enableMsg" style="margin-bottom:6px" data-i18n="st_need_perm">Permissão necessária para detetar vídeos neste site</div>
+      <div id="enableHosts" class="hint" style="margin:0 0 10px;word-break:break-all"></div>
+      <button id="btnEnableSite" type="button" class="primary" data-i18n="p_enable_site">Ativar neste site</button>
+      <button id="btnEnableAll" type="button" class="link" hidden data-i18n="p_enable_all">Permitir todos os players embutidos</button>
+      <div id="enableAllHint" class="hint" hidden data-i18n="p_enable_all_hint"></div>
+    </section>
+
+    <section>
+      <div id="status">…</div>
+      <button id="btnTranslate" class="primary" data-i18n="p_translate">Traduzir vídeo</button>
+      <div class="btns">
+        <button id="btnToggle" data-i18n="p_toggle">Mostrar/ocultar</button>
+        <button id="btnDownload" data-i18n="p_download">Baixar .vtt</button>
+        <button id="btnClear" data-i18n="p_clear">Limpar vídeo</button>
+      </div>
+      <div class="row" style="margin-top:10px"><label for="studentMode" data-i18n="p_student">Modo Estudante</label><input type="checkbox" id="studentMode" class="switch"></div>
+      <div class="row"><label for="student_invert_subtitles" data-i18n="l_student_invert">Original como legenda principal</label><input type="checkbox" id="student_invert_subtitles" class="switch"></div>
+      <div class="row"><label for="hide_native_subtitles" data-i18n="l_hide_native">Ocultar legenda nativa do player</label><input type="checkbox" id="hide_native_subtitles" class="switch"></div>
+      <div class="keys" data-i18n-html="p_keys"><b>Alt+D</b> legenda dupla · <b>Alt+R</b> repetir · <b>Alt+S</b> salvar frase · clique na palavra = explicação</div>
+    </section>
+
+    <section>
+      <h2 data-i18n="sec_languages">Idiomas</h2>
+      <div class="row"><label for="uiLang" data-i18n="l_ui_lang">Idioma do App</label><select id="uiLang" class="langs"></select></div>
+      <div class="row"><label for="sourceLang" data-i18n="l_source">Idioma original</label><select id="sourceLang" class="langs with-auto"></select></div>
+      <div class="row"><label for="study_lang" data-i18n="l_study">Idioma de estudo</label><select id="study_lang"></select></div>
+      <div class="row"><label for="targetLang" data-i18n="l_support">Idioma de apoio</label><select id="targetLang" class="langs"></select></div>
+      <div class="hint" data-i18n="study_hint"></div>
+      <div class="row"><label for="translationStyle" data-i18n="l_style">Estilo de tradução</label>
+        <select id="translationStyle">
+          <option value="learning" data-i18n="opt_style_learning">Aprendizado (Literal + Funcional)</option>
+          <option value="free" data-i18n="opt_style_free">Adaptação Livre (Dublagem)</option>
+        </select></div>
+    </section>
+
+    <section>
+      <h2 data-i18n="sec_voice">Voz e Pronúncia</h2>
+      <div class="row"><label for="ttsEngine" data-i18n="l_tts_engine">Motor de voz</label>
+        <select id="ttsEngine">
+          <option value="native" data-i18n="opt_tts_browser">Navegador</option>
+          <option value="gemini" data-i18n="opt_tts_gemini">Voz Natural (Gemini TTS)</option>
+        </select></div>
+      <div class="row"><label for="ttsRate" data-i18n="l_tts_rate">Velocidade</label>
+        <select id="ttsRate"><option value="0.8">0.8x</option><option value="1">1.0x</option></select></div>
+      <div id="ttsNativeBox">
+        <div class="row"><label for="ttsVoice" data-i18n="l_tts_voice">Voz</label>
+          <select id="ttsVoice"><option value="" data-i18n="opt_tts_voice_auto">Automática</option></select></div>
+        <div class="hint" id="ttsLocalNote" data-i18n="tts_local_note" hidden></div>
+      </div>
+      <div id="ttsGeminiBox" hidden>
+        <div class="row"><label for="ttsGeminiVoice" data-i18n="l_tts_voice">Voz</label><select id="ttsGeminiVoice"></select></div>
+        <div class="hint" data-i18n="tts_gemini_note"></div>
+        <div class="btns"><button type="button" id="btnClearTts" class="ghost" data-i18n="b_tts_clear">Limpar cache de áudio</button></div>
+      </div>
+      <div class="btns"><button type="button" id="btnTestVoice" data-i18n="b_test_voice">🔊 Testar voz</button></div>
+      <div class="hint" id="ttsStatus" role="status"></div>
+    </section>
+    <div class="platforms">YouTube · Netflix · Prime Video · Crunchyroll · HTML5</div>
+  </div>
+
+  <div role="tabpanel" id="tab-glossary" aria-labelledby="tabbtn-glossary" hidden>
+    <section>
+      <h2 data-i18n="tab_glossary">Glossário</h2>
+      <div class="row"><label for="glossarySlug" data-i18n="l_glossary">Glossário personalizado</label>
+        <select id="glossarySlug"><option value="" data-i18n="glossary_none">(nenhum)</option></select></div>
+      <div class="row"><label for="reuseObraGlossary" data-i18n="l_reuse_obra">Reutilizar glossário da obra já salvo</label><input type="checkbox" class="switch" id="reuseObraGlossary"></div>
+      <button type="button" id="btnObra" class="obra-toggle" aria-expanded="false" aria-controls="obraBox" data-i18n="obra_btn">✨ Glossário desta obra</button>
+      <div id="obraBox" class="obra-box" hidden>
+        <div class="row"><label for="obraTitle" data-i18n="obra_name">Nome da obra</label><input id="obraTitle" type="text" maxlength="120" autocomplete="off"></div>
+        <div class="row"><label for="obraCategory" data-i18n="obra_category">Categoria</label>
+          <select id="obraCategory">
+            <option value="auto" data-i18n="obra_cat_auto">Auto</option>
+            <option value="anime" data-i18n="obra_cat_anime">Anime</option>
+            <option value="series" data-i18n="obra_cat_series">Série / Filme</option>
+            <option value="general" data-i18n="obra_cat_general">Geral</option>
+          </select></div>
+        <div class="btns"><button type="button" id="btnObraGen" class="obra-gen" data-i18n="obra_generate">Gerar</button><button type="button" id="btnObraDel" hidden data-i18n="obra_delete">Excluir</button></div>
+        <div id="obraStatus" class="hint" role="status"></div>
+      </div>
+      <div class="row"><label for="protectHonorifics" data-i18n="l_honorifics">Proteger honoríficos</label><input type="checkbox" id="protectHonorifics" class="switch"></div>
+      <div class="row"><label for="skipSigns" data-i18n="l_signs">Ignorar letreiros</label><input type="checkbox" id="skipSigns" class="switch"></div>
+      <h2 style="margin-top:8px" data-i18n="h_terms">Termos protegidos</h2>
+      <textarea id="protectedTerms" data-i18n-ph="terms_ph" placeholder="Um por linha. Ex.: Domain Expansion=Expansão de Domínio"></textarea>
+    </section>
+  </div>
+
+  <div role="tabpanel" id="tab-look" aria-labelledby="tabbtn-look" hidden>
+    <section>
+      <div class="row theme-row"><label id="lblTheme" data-i18n="l_ui_theme">Tema da interface</label>
+        <div class="segmented" role="group" aria-labelledby="lblTheme">
+          <button type="button" data-theme-set="dark" aria-pressed="true">Dark</button><button type="button" data-theme-set="nord" aria-pressed="false">Nord</button>
+        </div></div>
+    </section>
+    <section>
+      <h2 data-i18n="sec_look">Aparência da legenda</h2>
+      <div class="preview" id="preview" aria-hidden="true"><span id="previewText" data-i18n="preview_sample">Legenda de exemplo</span></div>
+      <div class="row"><label for="overlayEnabled" data-i18n="l_overlay">Legenda ativa</label><input type="checkbox" id="overlayEnabled" class="switch"></div>
+      <div class="row"><label for="showButton" data-i18n="l_button">Botão no player</label><input type="checkbox" id="showButton" class="switch"></div>
+      <div class="row"><label for="fontFamily" data-i18n="l_font">Fonte</label>
+        <select id="fontFamily">
+          <option value="'AySans', 'Segoe UI', sans-serif">Google Sans</option>
+          <option value="Arial, Helvetica, sans-serif">Arial</option>
+          <option value="'Trebuchet MS', sans-serif">Trebuchet MS</option>
+          <option value="Verdana, sans-serif">Verdana</option>
+          <option value="'Segoe UI', sans-serif">Segoe UI</option>
+          <option value="Roboto, sans-serif">Roboto</option>
+          <option value="Georgia, serif">Georgia</option>
+          <option value="'Comic Sans MS', cursive">Comic Sans</option>
+        </select></div>
+      <div class="row"><label for="bold" data-i18n="l_bold">Negrito</label><input type="checkbox" id="bold" class="switch"></div>
+      <div class="chips">
+        <label class="chip" for="textColor"><input type="color" id="textColor"><span class="meta"><span data-i18n="l_text_color">Cor do texto</span><code id="textColorHex">#FFFFFF</code></span></label>
+        <label class="chip" for="outlineColor"><input type="color" id="outlineColor"><span class="meta"><span data-i18n="l_outline_color">Cor do contorno</span><code id="outlineColorHex">#000000</code></span></label>
+      </div>
+      <div class="row"><label for="fontSize" data-i18n="l_size">Tamanho</label><input type="range" id="fontSize" min="2" max="10" step="0.25"><span class="val" data-for="fontSize" data-unit="%"></span></div>
+      <div class="row"><label for="outlineWidth" data-i18n="l_outline">Contorno</label><input type="range" id="outlineWidth" min="0" max="6" step="0.5"><span class="val" data-for="outlineWidth" data-unit=" px"></span></div>
+      <div class="row"><label for="bgOpacity" data-i18n="l_bg">Fundo</label><input type="range" id="bgOpacity" min="0" max="90" step="5"><span class="val" data-for="bgOpacity" data-unit="%"></span></div>
+      <div class="row"><label for="bottom" data-i18n="l_position">Posição (base)</label><input type="range" id="bottom" min="0" max="85" step="1"><span class="val" data-for="bottom" data-unit="%"></span></div>
+      <div class="row"><label for="offset" data-i18n="l_sync">Sincronia (s)</label><input type="range" id="offset" min="-5" max="5" step="0.1"><span class="val" data-for="offset" data-unit=" s" data-signed="1"></span></div>
+      <div class="nudge"><button type="button" data-nudge="-0.5">-0.5s</button><button type="button" data-nudge="0">0s</button><button type="button" data-nudge="0.5">+0.5s</button></div>
+      <div class="foot"><button type="button" id="btnResetLook" class="ghost" data-i18n="b_reset_look">Restaurar padrão</button></div>
+    </section>
+  </div>
+
+  <div role="tabpanel" id="tab-ai" aria-labelledby="tabbtn-ai" hidden>
+    <section id="aiMain">
+      <h2 data-i18n="sec_ai">Motor IA contextual (grátis)</h2>
+      <div class="row"><label for="llmProvider" data-i18n="l_provider">Provedor</label>
+        <select id="llmProvider">
+          <option value="gemini">Google Gemini</option>
+          <option value="groq">Groq</option>
+          <option value="openrouter">OpenRouter (:free)</option>
+          <option value="xai">xAI Grok</option>
+          <option value="offline" data-i18n="opt_offline_provider">100% Offline (sem chave)</option>
+        </select></div>
+      <div id="baseUrlSlot"></div>
+      <div class="row llm-only"><label for="llmModelSel" data-i18n="l_model">Modelo</label><select id="llmModelSel"></select></div>
+      <div class="row llm-only" id="rowModelCustom"><label for="llmModel">&nbsp;</label><input id="llmModel" type="text" spellcheck="false"></div>
+      <div class="row llm-only"><label for="llmApiKey" data-i18n="l_key">Chave (API key)</label><input id="llmApiKey" type="password" spellcheck="false" autocomplete="off"><button type="button" id="btnKeyEye" class="eye" aria-pressed="false">👁</button></div>
+      <div class="btns llm-only"><button id="btnLLMTest" data-i18n="b_test_ai">Testar IA</button></div>
+      <div id="llmResult" style="font-size:12px;margin-top:4px"></div>
+      <div class="hint" data-i18n="ai_note">Se a IA falhar (limite, sem internet), o motor offline assume automaticamente.</div>
+    </section>
+
+    <section>
+      <details class="adv" id="advanced">
+        <summary data-i18n="adv_title">Avançado</summary>
+        <div class="row llm-only" id="rowBaseUrl"><label for="llmBaseUrl">Base URL</label><input id="llmBaseUrl" type="text" spellcheck="false"></div>
+        <div class="row llm-only"><label for="llmBatchSize" data-i18n="l_batch">Falas por lote</label>
+          <select id="llmBatchSize">
+            <option value="50">50</option><option value="100">100</option><option value="150">150</option>
+            <option value="200">200</option><option value="300">300</option>
+          </select></div>
+        <div class="row"><label for="pipeline" data-i18n="l_pipeline">Traduzir vídeo</label>
+          <select id="pipeline">
+            <option value="desktop" data-i18n="opt_pipe_desktop">Pelo App (IA + glossário)</option>
+            <option value="extension" data-i18n="opt_pipe_ext">Direto na extensão</option>
+          </select></div>
+        <div class="row"><label for="engine" data-i18n="l_engine">Motor offline</label>
+          <select id="engine">
+            <option value="auto" data-i18n="opt_eng_auto">Auto (Chrome → App)</option>
+            <option value="chrome" data-i18n="opt_eng_chrome">Somente Chrome (local)</option>
+            <option value="desktop" data-i18n="opt_eng_desktop">Somente App</option>
+          </select></div>
+        <div id="appBox">
+          <div class="row"><label for="desktopPort" data-i18n="l_port">Porta do app</label><input id="desktopPort" type="number" min="1024" max="65535" step="1"></div>
+          <div class="btns"><button id="btnHealth" data-i18n="b_health">Testar App</button></div>
+          <div id="health" style="font-size:12px;margin-top:4px"></div>
+        </div>
+      </details>
+    </section>
+
+    <section>
+      <h2 data-i18n="sec_settings">Backup e cache</h2>
+      <div class="btns">
+        <button id="btnExport" data-i18n="b_export">Exportar</button>
+        <button id="btnImport" data-i18n="b_import">Importar</button>
+        <input type="file" id="importFile" accept=".json,application/json" hidden>
+      </div>
+      <div class="hint" data-i18n="export_note">O arquivo exportado contém suas chaves e pode ser importado no app.</div>
+      <div class="btns"><button id="btnClearAll" class="danger" data-i18n="b_clear_all">Apagar todo o cache</button></div>
+      <div id="dataStatus" class="hint" role="status"></div>
+    </section>
+
+    <section id="aboutCard" tabindex="-1" aria-labelledby="aboutTitle">
+      <h2 id="aboutTitle" data-i18n="about_title">Sobre &amp; Apoie</h2>
+      <div class="about-name"><img src="icons/icon48.png" alt="" width="28" height="28"><strong>Aiyori</strong><span class="ver" id="aboutVer">v1.0.0</span></div>
+      <div id="aboutSupport" hidden>
+        <div class="hint" data-i18n="support_text"></div>
+        <div id="aboutLinks"></div>
+      </div>
+      <div class="btns"><button type="button" id="btnReplayWelcome" class="ghost" data-i18n="about_replay">Rever boas-vindas</button></div>
+    </section>
+  </div>
+  </main>
+  <footer class="foot-bar"><button type="button" id="lnkAbout" data-i18n="about_link">Sobre &amp; Apoie</button></footer>
+
+  <script src="srs_engine.js" defer></script>
+  <script src="tts_manager.js" defer></script>
+  <script src="support_ui.js" defer></script>
+  <script src="popup.js" defer></script>
+</body>
+</html>

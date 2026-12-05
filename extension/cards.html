@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aiyori</title>
+  <script src="theme_boot.js"></script>
+  <link rel="stylesheet" href="theme.css">
+  <style>
+    body { margin:0 auto; max-width:720px; padding:0 14px 36px; font-size:15px; line-height:1.5; }
+    header { display:flex; align-items:center; gap:12px; padding:18px 2px 14px; }
+    h1 { font-size:19px; margin:0; flex:1; }
+    button.support-pill { flex:0 0 auto; min-height:32px; padding:4px 14px; font-size:13px; border-radius:var(--radius-pill); background:var(--bg-surface); color:var(--text-secondary); }
+    button.support-pill:hover { border-color:var(--accent); background:var(--accent-soft); color:var(--text-primary); }
+    dialog { width:min(380px, calc(100vw - 32px)); background:var(--bg-surface); color:var(--text-primary); border:1px solid var(--border-subtle); border-radius:18px; box-shadow:var(--shadow-card); padding:22px; }
+    dialog::backdrop { background:rgba(1,4,9,.65); }
+    dialog p { margin:0 0 6px; }
+    dialog .ver { color:var(--text-muted); font-size:12px; }
+    #supportClose { width:100%; margin-top:14px; }
+    button, input, select, textarea { min-height:40px; padding:8px 13px; }
+    input, select, textarea { width:100%; }
+    textarea { min-height:76px; resize:vertical; }
+    input[type=checkbox].switch { flex:0 0 36px; width:36px; min-height:0; padding:0; }
+    label { display:block; color:var(--text-muted); font-size:13px; margin-bottom:12px; }
+    label > input, label > select, label > textarea { margin-top:5px; }
+    .tabs { margin-bottom:16px; }
+    .tabs [role=tab] { font-size:13px; padding:6px 6px; }
+    .panel { background:var(--bg-surface); border:1px solid var(--border-soft); border-radius:var(--radius-card); box-shadow:var(--shadow-card); padding:16px; margin-bottom:14px; }
+    .counts { display:flex; gap:10px; margin-bottom:14px; }
+    .count { flex:1; background:var(--bg-surface); border:1px solid var(--border-soft); border-radius:var(--radius-card); padding:10px 8px; text-align:center; }
+    .count b { display:block; font-size:26px; font-weight:700; line-height:1.2; }
+    .count span { font-size:12px; color:var(--text-muted); }
+    #cNew { color:var(--accent); } #cLearning { color:var(--warning); } #cReview { color:var(--success); }
+    details.panel > summary { cursor:pointer; color:var(--text-muted); font-size:13px; border-radius:6px; }
+    details.panel[open] > summary { margin-bottom:14px; color:var(--text-primary); }
+    .switch-row { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+    .row { display:flex; gap:10px; flex-wrap:wrap; }
+    .row > * { flex:1 1 160px; }
+    #study { text-align:center; min-height:260px; border-radius:18px; padding:28px 22px; }
+    .badge { display:inline-block; font-size:11px; background:var(--accent-soft); border-radius:var(--radius-pill); padding:3px 12px; color:var(--text-primary); letter-spacing:.02em; }
+    .front { font-size:28px; font-weight:700; margin:24px 0 16px; white-space:pre-wrap; overflow-wrap:anywhere; }
+    .cloze { color:var(--accent); }
+    .speak { border-radius:var(--radius-pill); }
+    .show { min-height:44px; }
+    .answer { border-top:1px solid var(--border-soft); margin-top:22px; padding-top:18px; }
+    .back { font-size:21px; white-space:pre-wrap; overflow-wrap:anywhere; }
+    .pron { color:var(--text-secondary); font-style:italic; margin-top:8px; white-space:pre-wrap; }
+    .notes { color:var(--text-secondary); font-size:14px; margin-top:16px; text-align:left; white-space:pre-wrap; overflow-wrap:anywhere; background:var(--bg-base); border-radius:12px; padding:12px 14px; }
+    .field-label { font-size:11px; text-transform:uppercase; letter-spacing:.09em; color:var(--text-muted); font-style:normal; display:block; margin-bottom:2px; }
+    .grades { display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; margin-top:20px; }
+    .grades button { display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:54px; padding:8px 2px; font-size:14px; font-weight:600;
+                     color:var(--tone-text); background:rgba(var(--tone), .10); border-color:rgba(var(--tone), .55); }
+    .grades button:hover { background:rgba(var(--tone), .22); border-color:rgb(var(--tone)); }
+    .grades small { color:var(--text-secondary); font-size:12px; font-weight:400; }
+    .grades [data-grade="1"] { --tone:191, 97, 106; --tone-text:var(--danger-text); }
+    .grades [data-grade="2"] { --tone:235, 203, 139; --tone-text:var(--warning); }
+    .grades [data-grade="3"] { --tone:163, 190, 140; --tone-text:var(--success); }
+    .grades [data-grade="4"] { --tone:136, 192, 208; --tone-text:var(--accent); }
+    .message { padding:56px 8px; color:var(--text-muted); }
+    .hint { font-size:12px; color:var(--text-muted); margin:8px 0 0; }
+    .status { font-size:13px; margin-top:10px; }
+    ul.list { list-style:none; padding:0; margin:4px 0 0; }
+    ul.list li { display:flex; gap:10px; align-items:center; border-top:1px solid var(--border-soft); padding:12px 0; }
+    ul.list .text { flex:1; min-width:0; overflow-wrap:anywhere; }
+    ul.list .sub { color:var(--text-muted); font-size:13px; }
+    ul.list button { font-size:13px; min-height:34px; }
+    ul.list .del { color:var(--danger-text); }
+    ul.list .del.armed { color:var(--text-primary); }
+    @media (max-width:480px) { ul.list li { flex-wrap:wrap; } ul.list .text { flex-basis:100%; } .front { font-size:23px; } #study { padding:22px 14px; } }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="icons/icon48.png" alt="Aiyori" width="32" height="32">
+    <h1>Aiyori · <span data-i18n="fc_button">Cartões</span></h1>
+    <button type="button" id="btnSupport" class="support-pill" hidden>♥ <span data-i18n="support_pill">Apoie</span></button>
+  </header>
+
+  <div class="tabs" role="tablist" data-i18n-aria="fc_views_aria" aria-label="Aiyori">
+    <button type="button" role="tab" id="tabbtn-review" aria-controls="view-review" aria-selected="true" data-i18n="fc_tab_review">Baralhos e revisão</button>
+    <button type="button" role="tab" id="tabbtn-manage" aria-controls="view-manage" aria-selected="false" tabindex="-1" data-i18n="fc_tab_manage">Criar e gerenciar</button>
+    <button type="button" role="tab" id="tabbtn-io" aria-controls="view-io" aria-selected="false" tabindex="-1" data-i18n="fc_tab_io">Exportar e importar</button>
+  </div>
+
+  <main>
+    <div role="tabpanel" id="view-review" aria-labelledby="tabbtn-review">
+      <div class="counts" aria-live="polite">
+        <div class="count"><b id="cNew">0</b><span data-i18n="fc_new">Novos</span></div>
+        <div class="count"><b id="cLearning">0</b><span data-i18n="fc_learning">Aprendendo</span></div>
+        <div class="count"><b id="cReview">0</b><span data-i18n="fc_review">Revisar hoje</span></div>
+      </div>
+      <label><span data-i18n="fc_deck">Baralho</span><select id="deckSelect"></select></label>
+      <details class="panel" id="options">
+        <summary data-i18n="fc_options">⚙️ Opções de revisão</summary>
+        <label class="switch-row" for="optSteps"><span data-i18n="fc_steps_toggle">Etapas de aprendizagem na mesma sessão</span><input type="checkbox" id="optSteps" class="switch"></label>
+        <div class="row">
+          <label><span data-i18n="fc_steps_learn">Passos (minutos)</span><input type="text" id="optLearn" inputmode="text" autocomplete="off" placeholder="1, 10"></label>
+          <label><span data-i18n="fc_steps_relearn">Reaprendizagem (minutos)</span><input type="text" id="optRelearn" inputmode="text" autocomplete="off" placeholder="10"></label>
+        </div>
+        <button type="button" id="optReset" data-i18n="b_reset_look">Restaurar padrão</button>
+      </details>
+      <section class="panel" id="study" tabindex="-1"></section>
+      <p class="hint" data-i18n="fc_keys">Espaço/Enter vira · 1–4 avaliam · R ouve</p>
+    </div>
+
+    <div role="tabpanel" id="view-manage" aria-labelledby="tabbtn-manage" hidden>
+      <form class="panel" id="cardForm" novalidate>
+        <h2 id="formTitle">Novo cartão</h2>
+        <label><span data-i18n="fc_deck">Baralho</span><input type="text" id="fDeck" list="deckList" maxlength="120" autocomplete="off"></label>
+        <datalist id="deckList"></datalist>
+        <label><span data-i18n="fc_front">Frente (idioma de estudo)</span><textarea id="fFront" maxlength="4000"></textarea></label>
+        <p class="hint" data-i18n="fc_cloze_hint" style="margin:-4px 0 10px">Dica: use {{c1::texto}} para esconder um trecho.</p>
+        <label><span data-i18n="fc_back">Verso (idioma de apoio)</span><textarea id="fBack" maxlength="4000"></textarea></label>
+        <label><span data-i18n="fc_pron">Pronúncia</span><input type="text" id="fPron" maxlength="600" autocomplete="off"></label>
+        <label><span data-i18n="fc_notes">Notas / contexto</span><textarea id="fNotes" maxlength="4000"></textarea></label>
+        <label><span data-i18n="l_study">Idioma de estudo</span><select id="fLang"></select></label>
+        <div class="row">
+          <button type="submit" class="primary" data-i18n="fc_save">Salvar cartão</button>
+          <button type="button" id="fCancel" data-i18n="fc_cancel" hidden>Cancelar</button>
+        </div>
+        <div class="status" id="formStatus" role="status"></div>
+      </form>
+      <section class="panel">
+        <div class="row">
+          <input type="search" id="search" data-i18n-ph="fc_search" data-i18n-aria="fc_search" aria-label="Buscar">
+          <select id="listDeck" data-i18n-aria="fc_deck" aria-label="Baralho"></select>
+        </div>
+        <ul class="list" id="cardList"></ul>
+        <p class="hint" id="listInfo"></p>
+      </section>
+    </div>
+
+    <div role="tabpanel" id="view-io" aria-labelledby="tabbtn-io" hidden>
+      <section class="panel">
+        <h2 data-i18n="fc_export_h">Exportar</h2>
+        <button type="button" class="primary" id="btnExportJson" data-i18n="fc_export_json">Exportar backup completo (.json)</button>
+        <p class="hint" data-i18n="fc_export_json_hint">Inclui cartões, configurações e todo o progresso.</p>
+        <label style="margin-top:16px"><span data-i18n="fc_deck">Baralho</span><select id="exportDeck"></select></label>
+        <button type="button" id="btnExportTsv" data-i18n="fc_export_tsv">Exportar para Anki (.tsv)</button>
+        <div class="status" id="exportStatus" role="status"></div>
+      </section>
+      <section class="panel">
+        <h2 data-i18n="fc_import_h">Importar</h2>
+        <label><span data-i18n="fc_import_deck">Baralho de destino (só .tsv/.txt)</span><input type="text" id="importDeck" list="deckList" maxlength="120" autocomplete="off"></label>
+        <label><span data-i18n="l_study">Idioma de estudo</span><select id="importLang"></select></label>
+        <button type="button" id="btnImportCards" data-i18n="fc_import_btn">Importar arquivo (.json, .tsv, .txt)</button>
+        <input type="file" id="importCards" accept=".json,.tsv,.txt,application/json,text/tab-separated-values,text/plain" hidden>
+        <div class="status" id="importStatus" role="status"></div>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="supportDialog" aria-labelledby="supportHeading">
+    <h2 id="supportHeading" data-i18n="about_title">Sobre &amp; Apoie</h2>
+    <p><strong>Aiyori</strong> <span class="ver" id="aboutVer">v1.0.0</span></p>
+    <p class="hint" data-i18n="support_text"></p>
+    <div id="supportLinks"></div>
+    <button type="button" id="supportClose" data-i18n="a11y_close">Fechar</button>
+  </dialog>
+
+  <script src="srs_engine.js"></script>
+  <script src="support_ui.js"></script>
+  <script src="tts_manager.js"></script>
+  <script src="cards.js"></script>
+</body>
+</html>

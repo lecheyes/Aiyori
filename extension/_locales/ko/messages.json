@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "Aiyori — 모든 동영상을 위한 AI 자막",
+    "description": "Extension name"
+  },
+  "extDesc": {
+    "message": "영화, 드라마, YouTube, 강의 자막을 10개 언어로 번역합니다. 무료 AI, 오프라인 모드, 학습 모드 지원.",
+    "description": "Extension description"
+  }
+}

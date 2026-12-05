@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "Aiyori — KI-Untertitel für jedes Video",
+    "description": "Extension name"
+  },
+  "extDesc": {
+    "message": "Übersetzt Untertitel für Filme, Serien, YouTube und Kurse in 10 Sprachen – mit kostenloser KI, Offline-Modus und Lernmodus.",
+    "description": "Extension description"
+  }
+}

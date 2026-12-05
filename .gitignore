@@ -1,0 +1,31 @@
+# ---- dados pessoais / segredos (NUNCA versionar)
+config.json
+vocabulario.json
+/support_config.json
+# extension/support_config.json é o modelo VAZIO da extensão (versionado)
+app/pix_qr.png
+glossarios/obra-*.json
+.env
+.env.*
+*.key
+*.pem
+.claude/settings.local.json
+
+# ---- ambientes e dependências
+venv/
+.venv/
+node_modules/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# ---- gerados (modelos, cache, builds)
+models/
+cache/
+dist/
+build/
+*.spec
+*.log
+
+# ---- planos temporários do assistente
+docs/superpowers/

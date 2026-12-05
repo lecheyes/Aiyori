@@ -1,0 +1,12 @@
+{
+  "nome": "Exemplo — glossário personalizado (série, filme, canal, curso, jogo ou anime)",
+  "honorificos": true,
+  "termos": {
+    "Domain Expansion": "Expansão de Domínio",
+    "Cursed Energy": "Energia Amaldiçoada",
+    "machine learning": "machine learning",
+    "pull request": "pull request",
+    "Hogwarts": "Hogwarts",
+    "The Upside Down": "O Mundo Invertido"
+  }
+}

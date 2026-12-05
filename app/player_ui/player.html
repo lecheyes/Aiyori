@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Aiyori Player</title>
+  <link rel="stylesheet" href="/player/assets/player.css">
+</head>
+<body>
+  <main id="stage" class="stage">
+    <video id="video" playsinline controls preload="metadata" controlslist="nofullscreen nodownload noremoteplayback"
+           disablepictureinpicture></video>
+
+    <section id="status" class="status" aria-live="polite">
+      <div class="spinner" aria-hidden="true"></div>
+      <p id="statusText"></p>
+      <div class="bar"><i id="statusBar"></i></div>
+    </section>
+
+    <section id="subs" class="subs" aria-live="off"></section>
+
+    <header class="top">
+      <span class="brand">Aiyori</span>
+      <span id="title" class="title"></span>
+      <button id="fsBtn" class="icon" type="button" aria-label="Fullscreen">⛶</button>
+      <button id="menuBtn" class="icon" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Settings">⚙</button>
+    </header>
+
+    <aside id="menu" class="menu glass" hidden>
+      <h2 id="menuTitle"></h2>
+      <label class="opt"><span data-l="pl_show_aid"></span><input id="optAid" type="checkbox"><kbd>Alt+S</kbd></label>
+      <label class="opt"><span data-l="pl_blur_aid"></span><input id="optBlur" type="checkbox"><kbd>Alt+B</kbd></label>
+      <label class="opt"><span data-l="pl_autopause"></span><input id="optPause" type="checkbox"><kbd>Alt+P</kbd></label>
+      <label class="opt"><span data-l="pl_invert"></span><input id="optInvert" type="checkbox"><kbd></kbd></label>
+      <h3 data-l="pl_shortcuts"></h3>
+      <ul class="keys">
+        <li><kbd>Alt+←</kbd> <kbd>Alt+→</kbd> <span data-l="pl_sc_prev_next"></span></li>
+        <li><kbd>Alt+R</kbd> <span data-l="pl_sc_repeat"></span></li>
+        <li><kbd>Alt+P</kbd> <span data-l="pl_sc_autopause"></span></li>
+        <li><kbd>Alt+S</kbd> <span data-l="pl_sc_aid"></span></li>
+        <li><kbd>Alt+B</kbd> <span data-l="pl_sc_blur"></span></li>
+        <li><kbd>Alt+F</kbd> <span data-l="pl_fullscreen"></span></li>
+      </ul>
+    </aside>
+
+    <div id="pop" class="pop glass" role="dialog" hidden>
+      <div class="pop-head">
+        <strong id="popWord"></strong>
+        <button id="popClose" class="icon small" type="button">✕</button>
+      </div>
+      <p id="popMain" class="pop-main"></p>
+      <p id="popLiteral" class="pop-sub" hidden></p>
+      <p id="popNote" class="pop-note" hidden></p>
+      <div id="popExample" class="pop-ex" hidden><em id="popEx"></em><span id="popExTr"></span></div>
+      <div class="pop-actions">
+        <button id="popListen" class="btn" type="button"></button>
+        <button id="popSave" class="btn accent" type="button"></button>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" role="status"></div>
+  </main>
+  <script src="/player/assets/player.js"></script>
+</body>
+</html>

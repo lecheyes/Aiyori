@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "Aiyori — AI Subtitles for Any Video",
+    "description": "Extension name"
+  },
+  "extDesc": {
+    "message": "Translates subtitles for movies, shows, YouTube and courses in 10 languages with free AI, offline mode and Study Mode.",
+    "description": "Extension description"
+  }
+}

@@ -1,0 +1,493 @@
+/* Aiyori — overlay sobre o <video> (janela e tela cheia). Temas Dark (padrão) e Nord, via data-theme em .ta-root.
+   A legenda em si não muda: texto branco com o contorno escolhido pelo usuário. */
+/* Fonte AySans: carregada pelo content.js (FontFace com bytes) só quando o overlay aparece — sem URL no CSS,
+   nenhuma CSP de site (font-src) bloqueia nem gera erro no console em páginas sem vídeo. */
+.ta-root, .ta-toast, .ta-banner, .ta-pop {
+  --bg-base: #0E1116;
+  --bg-surface: #161B22;
+  --bg-elevated: #1F2630;
+  --bg-hover: #2A323D;
+  --border-subtle: rgba(139, 148, 158, 0.22);
+  --text-primary: #F0F6FC;
+  --text-secondary: #C9D1D9;
+  --text-muted: #8B949E;
+  --accent: #88C0D0;
+  --accent-hover: #8FBCBB;
+  --accent-on: #0E1116;
+  --accent-soft: rgba(136, 192, 208, 0.14);
+  --success: #A3BE8C;
+  --warning: #EBCB8B;
+  --glass: rgba(14, 17, 22, 0.94);
+  --glass-border: rgba(139, 148, 158, 0.28);
+  --font: "AySans", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+.ta-root[data-theme="nord"], .ta-root[data-theme="nord"] .ta-toast, .ta-root[data-theme="nord"] .ta-banner, .ta-root[data-theme="nord"] .ta-pop {
+  --bg-base: #2E3440;
+  --bg-surface: #3B4252;
+  --bg-elevated: #434C5E;
+  --bg-hover: #4C566A;
+  --border-subtle: rgba(76, 86, 106, 0.55);
+  --text-primary: #ECEFF4;
+  --text-secondary: #D8DEE9;
+  --text-muted: #A5B1C2;
+  --accent-on: #2E3440;
+  --glass: rgba(46, 52, 64, 0.92);
+  --glass-border: rgba(76, 86, 106, 0.65);
+}
+
+.ta-root {
+  position: fixed !important;
+  z-index: 2147483647 !important;
+  pointer-events: none !important;
+  overflow: hidden !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+
+.ta-sub {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 84%;
+  width: max-content;
+  text-align: center;
+  white-space: pre-line;
+  text-wrap: balance;
+  line-height: 1.28;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0.1em 0.4em;
+  border-radius: 0.2em;
+  pointer-events: none;
+  user-select: none;
+  display: none;
+}
+.ta-sub.ta-sub-top { bottom: auto; }
+/* um par isolado por fala (principal + apoio); 2 falas simultâneas ficam separadas pelo gap do container */
+.ta-sub .aiyori-cue { max-width: 100%; }
+.ta-sub .ta-orig, .ta-sub .ta-tr { max-width: 100%; text-wrap: balance; line-height: 1.28; }
+@media (max-width: 768px) { .ta-sub { max-width: 92%; } }
+
+@keyframes ta-spin {
+  to { transform: rotate(360deg); }
+}
+
+.ta-toast {
+  position: absolute;
+  top: 56px;
+  right: 14px;
+  max-width: 60%;
+  font: 500 13px/1.4 var(--font);
+  color: var(--text-primary);
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: 14px;
+  padding: 10px 14px;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 24px rgba(15, 18, 25, 0.35);
+}
+
+.ta-toast.ta-show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Oculta a legenda nativa só quando a do Aiyori está visível E hide_native_subtitles === true (classe posta pelo content.js) */
+html.aiyori-hide-native canvas.libassjs-canvas,
+html.aiyori-hide-native #velocity-canvas,
+html.aiyori-hide-native #vilosVttJs,
+html.aiyori-hide-native #vilosVttJs canvas,
+html.aiyori-hide-native .libassjs-canvas,
+html.aiyori-hide-native canvas.jassub,
+html.aiyori-hide-native .JASSUB canvas,
+html.aiyori-hide-native .player-timedtext,
+html.aiyori-hide-native .player-timedtext-text-container,
+html.aiyori-hide-native .atvwebplayersdk-captions-overlay,
+html.aiyori-hide-native .atvwebplayersdk-captions-text {
+  opacity: 0 !important;
+}
+
+/* YouTube e players HTML5 genéricos (::cue) — também ocultos quando a tradução Aiyori está ativa */
+html.aiyori-hide-native .ytp-caption-window-container,
+html.aiyori-hide-native .caption-window,
+html.aiyori-hide-native .vjs-text-track-display,
+html.aiyori-hide-native .plyr__captions,
+html.aiyori-hide-native .jw-captions {
+  opacity: 0 !important;
+}
+html.aiyori-hide-native video::cue {
+  color: transparent !important;
+  background: transparent !important;
+  text-shadow: none !important;
+}
+
+/* Players HTML5 comuns (Video.js, JW Player, Plyr, Shaka, VideoJS-like, MediaElement, Bitmovin) + fallback por texto (TED etc.) */
+html.aiyori-hide-native .vjs-text-track-display:not([class*="aiyori"]),
+html.aiyori-hide-native .vjs-text-track-cue:not([class*="aiyori"]),
+html.aiyori-hide-native .jw-captions:not([class*="aiyori"]),
+html.aiyori-hide-native .plyr__captions:not([class*="aiyori"]),
+html.aiyori-hide-native .shaka-text-container:not([class*="aiyori"]),
+html.aiyori-hide-native .vp-captions:not([class*="aiyori"]),
+html.aiyori-hide-native .mejs__captions-layer:not([class*="aiyori"]),
+html.aiyori-hide-native .bitmovinplayer-subtitles:not([class*="aiyori"]),
+html.aiyori-hide-native [data-aiyori-native-sub="1"] {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* ---------------- Modo Estudante: legenda dupla ---------------- */
+.ta-sub .ta-orig {
+  font-size: 0.7em;
+  font-weight: 600;
+  color: #D4D4DC;
+  margin-bottom: 0.18em;
+  line-height: 1.3;
+}
+.ta-sub .ta-tr {
+  color: inherit;
+}
+.ta-sub.ta-dual .ta-tr {
+  color: #FFFFFF;
+}
+/* palavras clicáveis (a legenda em si não captura cliques; só as palavras e o 💡) */
+.ta-word {
+  pointer-events: auto;
+  cursor: pointer;
+  border-radius: 0.15em;
+  transition: color 0.12s ease, background 0.12s ease;
+}
+.ta-word:hover {
+  color: #88C0D0;
+  background: var(--glass, rgba(14, 17, 22, 0.72));
+}
+.ta-bulb {
+  pointer-events: auto;
+  cursor: pointer;
+  font-size: 0.85em;
+  margin-left: 0.35em;
+  opacity: 0.75;
+  text-shadow: none;
+  transition: opacity 0.12s ease, transform 0.12s ease;
+}
+.ta-bulb:hover {
+  opacity: 1;
+  transform: scale(1.15);
+}
+
+/* ---------------- popover de explicação ---------------- */
+.ta-pop {
+  position: absolute;
+  width: 340px;
+  max-width: calc(100% - 16px);
+  max-height: min(70vh, calc(100% - 24px));
+  overflow-y: auto;
+  pointer-events: auto;
+  display: none;
+  font: 400 13px/1.5 var(--font);
+  color: var(--text-primary);
+  text-shadow: none;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: 14px;
+  padding: 14px 16px;
+  box-shadow: 0 12px 32px rgba(15, 18, 25, 0.45);
+  z-index: 3;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  scrollbar-width: thin;
+  scrollbar-color: #4C566A transparent;
+}
+.ta-pop.ta-show { display: block; animation: ta-pop-in 0.16s ease; }
+@keyframes ta-pop-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.ta-pop-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.ta-pop-word { flex: 1; font-size: 16px; font-weight: 700; color: var(--text-primary); }
+.ta-pop-x {
+  background: transparent;
+  border: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 999px;
+}
+.ta-pop-x:hover { color: var(--text-primary); background: var(--bg-elevated); }
+.ta-pop-body { color: var(--text-secondary); }
+.ta-pop-tr { font-size: 15px; font-weight: 700; color: var(--accent); margin-bottom: 6px; }
+.ta-pop-note { margin-bottom: 8px; }
+.ta-pop-ex { background: var(--bg-surface); border-radius: 10px; padding: 9px 11px; margin-bottom: 8px; }
+.ta-pop-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.09em; color: var(--text-muted); margin-bottom: 2px; }
+.ta-pop-ex-o { font-style: italic; color: var(--text-primary); }
+.ta-pop-ex-t { color: var(--text-muted); }
+.ta-pop-hint { font-size: 11px; color: var(--warning); margin-bottom: 8px; }
+.ta-pop-save {
+  width: 100%;
+  border: 0;
+  border-radius: 10px;
+  padding: 10px;
+  cursor: pointer;
+  font: 700 13px/1 var(--font);
+  color: var(--accent-on);
+  background: var(--accent);
+  transition: background 160ms ease;
+}
+.ta-pop-save:hover { background: var(--accent-hover); }
+.ta-pop-save:disabled { background: var(--bg-elevated); color: var(--success); cursor: default; }
+
+/* ---------------- banner de apoio (pequeno, fechável, nunca bloqueia o player) ---------------- */
+.ta-banner {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  max-width: min(460px, calc(100% - 28px));
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+  font: 500 12.5px/1.35 var(--font);
+  color: var(--text-primary);
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: 14px;
+  padding: 8px 8px 8px 12px;
+  box-shadow: 0 8px 24px rgba(15, 18, 25, 0.35);
+  animation: ta-pop-in 0.25s ease;
+  z-index: 2;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.ta-banner span { flex: 1; }
+.ta-banner-go {
+  border: 0;
+  border-radius: 999px;
+  padding: 5px 11px;
+  cursor: pointer;
+  white-space: nowrap;
+  font: 700 12px/1 var(--font);
+  color: var(--accent-on);
+  background: var(--accent);
+}
+.ta-banner-go:hover { background: var(--accent-hover); }
+.ta-banner-x { border: 0; background: transparent; color: var(--text-muted); cursor: pointer; font-size: 13px; padding: 4px 6px; }
+.ta-banner-x:hover { color: var(--text-primary); }
+
+/* Explicação: sentido literal × sentido real */
+.ta-pop-sense { margin-bottom: 8px; }
+.ta-pop-sense .ta-pop-label { display: block; margin-bottom: 1px; }
+.ta-pop-lit { color: var(--text-secondary); font-style: italic; }
+
+/* Modo Estudante invertido (student_invert_subtitles): original principal embaixo (100%, branco, contorno forte)
+   + tradução de apoio em cima (~70%, #D4D4DC). As palavras do original continuam clicáveis + 💡. */
+.ta-sub.ta-dual.aiyori-student-inverted .ta-orig {
+  font-size: 1em;
+  font-weight: inherit;
+  color: #FFFFFF;
+  margin: 0.14em 0 0;
+  line-height: 1.25;
+}
+.ta-sub.ta-dual.aiyori-student-inverted .ta-tr {
+  font-size: 0.7em;
+  font-weight: 600;
+  color: #D4D4DC;
+  line-height: 1.3;
+}
+
+
+/* ================= Logo minimizável + mini-painel (único controle do Aiyori no player) ================= */
+.ta-logo {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  margin: 0;
+  pointer-events: auto;
+  border-radius: 10px;
+  border: 1px solid #88C0D0;
+  background: var(--bg-surface);
+  cursor: pointer;
+  opacity: 0.28;
+  box-shadow: 0 2px 10px rgba(15, 18, 25, 0.45);
+  transition: opacity 0.18s ease, transform 0.15s ease;
+  overflow: visible;
+}
+.ta-logo:hover,
+.ta-logo.ta-open,
+.ta-logo.ta-busy { opacity: 1; }
+.ta-logo:hover { transform: scale(1.05); }
+.ta-logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 9px;
+  object-fit: cover;
+  pointer-events: none;
+  user-select: none;
+}
+/* bolinha mínima de status: cinza = aguardando · verde = tradução ativa · âmbar pulsando = traduzindo */
+.ta-dot {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #7B869C;
+  border: 1.5px solid var(--bg-base);
+  box-sizing: border-box;
+}
+.ta-logo.ta-active .ta-dot { background: var(--success); }
+.ta-logo.ta-busy .ta-dot { background: var(--warning); animation: ta-pulse 1s ease-in-out infinite; }
+@keyframes ta-pulse { 50% { opacity: 0.35; } }
+
+.ta-panel {
+  position: absolute;
+  top: 54px;
+  right: 12px;
+  width: 210px;
+  box-sizing: border-box;
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  pointer-events: auto;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(15, 18, 25, 0.35);
+  color: var(--text-primary);
+  font: 500 12.5px/1.25 var(--font);
+  text-align: left;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.ta-panel.ta-open { display: flex; }
+.ta-panel-head { display: flex; align-items: center; justify-content: space-between; }
+.ta-panel-title { font-weight: 700; letter-spacing: 0.02em; color: var(--text-primary); }
+.ta-min {
+  width: 24px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  font: 700 14px/1 var(--font);
+  cursor: pointer;
+}
+.ta-min:hover { background: var(--bg-elevated); color: var(--text-primary); }
+
+.ta-btn {
+  width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--accent-on);
+  font: 700 13px/1.1 var(--font);
+  cursor: pointer;
+  transition: background 160ms ease;
+}
+.ta-btn:hover { background: var(--accent-hover); }
+.ta-btn.ta-btn-busy { background: var(--bg-elevated); cursor: progress; color: var(--accent); }
+.ta-status {
+  margin-top: -2px;
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.3;
+  min-height: 1.3em;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.ta-tgl {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 6px 4px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-primary);
+  font: 500 12.5px/1.2 var(--font);
+  text-align: left;
+  cursor: pointer;
+}
+.ta-tgl:hover { background: var(--accent-soft); }
+.ta-tgl.ta-dim .ta-tgl-l { opacity: 0.55; }
+.ta-tgl-l { flex: 1 1 auto; min-width: 0; }
+.ta-tgl kbd {
+  flex: 0 0 auto;
+  min-width: 16px;
+  padding: 1px 4px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  background: var(--bg-base);
+  color: var(--text-muted);
+  font: 600 10px/1.3 var(--font);
+  text-align: center;
+}
+.ta-sw {
+  position: relative;
+  flex: 0 0 auto;
+  width: 30px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--bg-base);
+  border: 1px solid var(--border-subtle);
+  box-sizing: border-box;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.ta-sw::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  transition: left 0.15s ease, background 0.15s ease;
+}
+.ta-tgl.ta-on .ta-sw { background: var(--accent); border-color: var(--accent); }
+.ta-tgl.ta-on .ta-sw::after { left: 16px; background: var(--accent-on); }
+
+/* ---------------- botões táteis do mini-painel (↺ repetir · ★ salvar) ---------------- */
+.ta-actions { display: flex; gap: 6px; margin-top: 4px; }
+.ta-act {
+  flex: 1;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 8px 0;
+  cursor: pointer;
+  font: 700 16px/1 var(--font);
+  color: var(--text-primary);
+  background: var(--bg-elevated);
+}
+.ta-act:hover { background: var(--bg-hover); border-color: var(--accent); }
+.ta-banner-never { font-size: 11px; white-space: nowrap; text-decoration: underline; }
+
+/* Modo Estudante multi-idiomas: pronúncia no popover 💡 e botão 🔊 */
+.ta-pop-pron { margin: 2px 0 6px; font-size: 12.5px; color: var(--text-secondary); font-style: italic; word-break: break-word; }
+.ta-pop-speak { border: 0; background: transparent; cursor: pointer; font-size: 14px; padding: 2px 6px; color: var(--text-primary); border-radius: 999px; }
+.ta-pop-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.ta-pop-act { border: 1px solid var(--border-subtle); background: var(--bg-elevated); color: var(--text-primary); cursor: pointer; font: inherit; font-size: 12px; padding: 6px 12px; border-radius: 999px; }
+.ta-pop-act:hover { background: var(--bg-hover); }
+.ta-pop-speak:hover { background: var(--accent-soft); }
+
+/* Foco visível por teclado (player) */
+.ta-root button:focus-visible, .ta-root [role="switch"]:focus-visible, .ta-root [role="button"]:focus-visible,
+.ta-root a:focus-visible, .ta-pop button:focus-visible, .ta-banner button:focus-visible, .ta-word:focus-visible {
+  outline: 2px solid #88C0D0;
+  outline-offset: 2px;
+}

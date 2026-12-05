@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aiyori</title>
+  <script src="theme_boot.js"></script>
+  <link rel="stylesheet" href="theme.css">
+  <style>
+    body { margin:0; font-size:15px; line-height:1.55; display:flex; justify-content:center; padding:20px 16px 40px; }
+    main { width:100%; max-width:720px; }
+    .top { display:flex; justify-content:flex-end; align-items:center; gap:10px; }
+    .top select { width:auto; min-height:32px; padding:4px 10px; font-size:13px; }
+    header { display:flex; flex-direction:column; align-items:center; text-align:center; gap:6px; padding:14px 0 26px; }
+    header img { width:88px; height:88px; }
+    h1 { margin:8px 0 0; font-size:28px; }
+    h1 small { font-size:13px; font-weight:400; color:var(--text-muted); margin-left:6px; }
+    .welcome { margin:0; font-size:18px; font-weight:600; }
+    .sub { margin:0; max-width:480px; color:var(--text-muted); }
+    .steps { display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; margin:0 0 14px; padding:0; list-style:none; }
+    .card { background:var(--bg-surface); border:1px solid var(--border-soft); border-radius:var(--radius-card); box-shadow:var(--shadow-card); padding:18px; }
+    .steps .num { display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; border-radius:var(--radius-pill); background:var(--accent-soft); color:var(--accent); font-weight:700; font-size:13px; }
+    .steps h3 { margin:10px 0 4px; font-size:14px; line-height:1.35; }
+    .steps p { margin:0; font-size:13px; color:var(--text-muted); }
+    details.card > summary { cursor:pointer; font-weight:600; border-radius:6px; }
+    details.card[open] > summary { margin-bottom:14px; }
+    label { display:block; color:var(--text-muted); font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.09em; margin:14px 0 6px; }
+    label:first-of-type { margin-top:0; }
+    details select, details input { width:100%; min-height:40px; padding:9px 12px; }
+    .row { display:flex; gap:10px; align-items:center; }
+    .row > input { flex:1; min-width:0; }
+    .eye { flex:0 0 40px !important; padding:6px 0; min-height:40px; }
+    a.get { flex:0 0 auto; display:flex; align-items:center; min-height:40px; color:var(--accent); text-decoration:none; background:var(--accent-soft); border:1px solid transparent; border-radius:var(--radius-control); padding:0 13px; white-space:nowrap; font-size:13px; transition:border-color var(--ease); }
+    a.get:hover { border-color:var(--accent); }
+    button { min-height:40px; padding:10px 14px; }
+    button:disabled { cursor:progress; }
+    .actions { display:flex; gap:10px; margin-top:16px; }
+    .actions button { flex:1; }
+    #result { min-height:22px; margin-top:10px; font-size:14px; }
+    .ok { color:var(--success); } .bad { color:var(--danger-text); }
+    .hint { color:var(--text-muted); font-size:12px; margin-top:12px; }
+    #supportCard { margin-top:14px; }
+    #supportCard .head { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+    #supportCard h2 { margin:0; }
+    #supportCard p { margin:8px 0 4px; font-size:13px; color:var(--text-muted); }
+    #supportDismiss { min-height:28px; padding:3px 12px; font-size:12px; background:transparent; color:var(--text-muted); border-radius:var(--radius-pill); }
+    #supportDismiss:hover { color:var(--text-primary); background:var(--bg-hover); }
+    .start { display:block; width:100%; max-width:320px; min-height:46px; margin:22px auto 0; font-size:16px; border-radius:var(--radius-pill); }
+    footer { margin-top:22px; text-align:center; color:var(--text-muted); font-size:12px; line-height:1.55; white-space:pre-line; }
+    @media (max-width:620px) { .steps { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="top"><select id="uiLang" data-i18n-aria="w_lang" aria-label="Idioma"></select></div>
+    <header>
+      <img src="icons/icon128.png" alt="" width="88" height="88">
+      <h1>Aiyori<small id="ver">v1.0.0</small></h1>
+      <p class="welcome" data-i18n="w_title"></p>
+      <p class="sub" data-i18n="w_sub"></p>
+    </header>
+
+    <ol class="steps">
+      <li class="card"><span class="num">1</span><h3 data-i18n="w_g1_title"></h3><p data-i18n="w_g1_text"></p></li>
+      <li class="card"><span class="num">2</span><h3 data-i18n="w_g2_title"></h3><p data-i18n="w_g2_text"></p></li>
+      <li class="card"><span class="num">3</span><h3 data-i18n="w_g3_title"></h3><p data-i18n="w_g3_text"></p></li>
+    </ol>
+
+    <details class="card" id="setup">
+      <summary data-i18n="w_setup"></summary>
+      <label for="targetLang" data-i18n="w_target"></label>
+      <select id="targetLang"></select>
+      <label for="provider" data-i18n="w_provider"></label>
+      <select id="provider">
+        <option value="gemini">Google Gemini</option>
+        <option value="groq">Groq</option>
+      </select>
+      <label for="apiKey" data-i18n="w_key"></label>
+      <div class="row">
+        <input id="apiKey" type="password" spellcheck="false" autocomplete="off"><button type="button" id="btnKeyEye" class="eye" aria-pressed="false">👁</button>
+        <a id="getKey" class="get" target="_blank" rel="noopener" href="https://aistudio.google.com/apikey" data-i18n="w_get_key"></a>
+      </div>
+      <div id="result" role="status"></div>
+      <div class="actions">
+        <button id="btnTest" type="button" data-i18n="w_test"></button>
+        <button id="btnSave" type="button" data-i18n="w_save_key"></button>
+      </div>
+      <div class="hint" data-i18n="w_privacy"></div>
+    </details>
+
+    <section class="card" id="supportCard" hidden>
+      <div class="head"><h2 data-i18n="support_title"></h2><button type="button" id="supportDismiss" data-i18n="w_dismiss"></button></div>
+      <p data-i18n="support_text"></p>
+      <div id="supportBody"></div>
+    </section>
+
+    <button id="btnStart" type="button" class="primary start" data-i18n="w_start"></button>
+    <footer data-i18n="legal_footer"></footer>
+  </main>
+  <script src="support_ui.js"></script>
+  <script src="welcome.js"></script>
+</body>
+</html>

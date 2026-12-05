@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "Aiyori — 适用于任何视频的 AI 字幕",
+    "description": "Extension name"
+  },
+  "extDesc": {
+    "message": "将电影、剧集、YouTube 和课程字幕翻译成 10 种语言，支持免费 AI、离线模式和学习模式。",
+    "description": "Extension description"
+  }
+}

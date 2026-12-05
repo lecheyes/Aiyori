@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "Aiyori — ИИ-субтитры для любого видео",
+    "description": "Extension name"
+  },
+  "extDesc": {
+    "message": "Переводит субтитры фильмов, сериалов, YouTube и курсов на 10 языков: бесплатный ИИ, офлайн-режим и режим изучения.",
+    "description": "Extension description"
+  }
+}

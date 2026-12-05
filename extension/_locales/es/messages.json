@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "Aiyori — Subtítulos con IA para cualquier vídeo",
+    "description": "Extension name"
+  },
+  "extDesc": {
+    "message": "Traduce subtítulos de películas, series, YouTube y cursos en 10 idiomas con IA gratis, modo sin conexión y Modo Estudiante.",
+    "description": "Extension description"
+  }
+}

@@ -1,0 +1,30 @@
+# Aiyori — dependências fixadas (Windows, Python 3.11 ou 3.12)
+# Obs.: o torch (CPU) é instalado antes pelo 1_Instalar_Dependencias.bat
+# porque o argostranslate 1.9.x depende do stanza, que depende do torch.
+
+# Interface
+customtkinter==5.2.2
+tkinterdnd2==0.4.2
+pillow==11.0.0
+
+# Ponte local (extensão -> app)
+fastapi==0.115.6
+uvicorn==0.32.1
+pydantic==2.10.4
+
+# Tradução offline
+argostranslate==1.9.6
+pysubs2==1.7.3
+
+# Transcrição offline
+faster-whisper==1.1.1
+numpy==1.26.4
+
+# Áudio / mídia
+PyAudioWPatch==0.2.12.7
+imageio-ffmpeg==0.5.1
+# yt-dlp precisa ficar atualizado para continuar funcionando nos sites
+yt-dlp>=2025.1.15
+
+# Empacotamento portátil
+pyinstaller==6.11.1

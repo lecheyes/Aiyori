@@ -1,0 +1,35 @@
+/* Aiyori — boas-vindas da primeira abertura, por cima das abas e do tamanho exato da janela do popup.
+   `pw-pending` (posta por theme_boot.js) mostra a tela já no primeiro quadro, sem piscar a interface. */
+.welcome-view {
+  position: fixed; inset: 0; z-index: 20; display: none; flex-direction: column; overflow-y: auto;
+  padding: 18px 20px; background: var(--bg-base); transition: opacity 280ms ease;
+}
+.welcome-view.open, html.pw-pending .welcome-view { display: flex; }
+.welcome-view.leaving { opacity: 0; pointer-events: none; }
+/* margin:auto centraliza e, se não couber, deixa rolar sem cortar o topo */
+.pw-box { margin: auto; width: 100%; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; }
+.pw-logo { width: 72px; height: 72px; }
+.welcome-view h2 { margin: 4px 0 0; font-size: 24px; text-transform: none; letter-spacing: -0.01em; color: var(--text-primary); }
+.welcome-view h2 small { margin-left: 6px; font-size: 12px; font-weight: 400; color: var(--text-muted); }
+.pw-hello { margin: 0; font-size: 15px; font-weight: 600; }
+.pw-msg { margin: 0; max-width: 300px; font-size: 12.5px; color: var(--text-muted); }
+.welcome-view section.pw-support { width: 100%; margin: 6px 0 0; padding: 11px 14px; text-align: center; }
+.pw-support h3 { margin: 0; font-size: 12.5px; color: var(--text-primary); }
+/* Pix na linha inteira; os links lado a lado, para tudo caber em 500 px */
+.pw-support .support-links { flex-direction: row; flex-wrap: wrap; gap: 6px; }
+.pw-support .support-pix { flex: 1 0 100%; }
+.pw-support .support-link { flex: 1; }
+.pw-support .support-links:not(:empty) { margin-top: 8px; }
+.pw-support .support-link { padding: 6px; font-size: 12px; }
+.pw-support .support-pix { text-align: left; padding: 5px 9px; font-size: 12px; }
+.pw-support .support-pix button { min-height: 28px; padding: 3px 9px; }
+.pw-bar { width: 100%; max-width: 240px; height: 3px; margin-top: 8px; overflow: hidden; border-radius: var(--radius-pill); background: var(--track); }
+.pw-bar i { display: block; width: 100%; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; }
+/* a própria animação é o cronômetro (3,5 s): pausar a animação pausa o avanço */
+.welcome-view.running .pw-bar i { animation: pw-fill 3.5s linear forwards; }
+.welcome-view.paused .pw-bar i { animation-play-state: paused; }
+.welcome-view button.pw-start { max-width: 220px; border-radius: var(--radius-pill); }
+@keyframes pw-fill { to { transform: scaleX(1); } }
+@keyframes pw-enter { from { opacity: 0; transform: translateY(8px) scale(0.92); } to { opacity: 1; transform: none; } }
+.welcome-view .pw-logo { animation: pw-enter 600ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@media (prefers-reduced-motion: reduce) { .welcome-view .pw-logo { animation: none; } .welcome-view { transition: none; } }
